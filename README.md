@@ -1,0 +1,107 @@
+# Ecos del Umbral
+
+**Ecos del Umbral** es un juego 2D Top-Down de puzzles y exploración dimensional desarrollado en **Unity 6 (URP 2D)**.  
+El jugador alterna en tiempo real entre dos dimensiones superpuestas —el **Mundo Real** y el **Mundo de los Ecos**— donde el mundo inactivo permanece visible como una silueta fantasma para planificar rutas, mover objetos entre dimensiones y resolver acertijos.
+
+---
+
+## Controles
+
+| Tecla | Acción |
+|---|---|
+| **`W` `A` `S` `D`** o **Flechas** | Moverse en 8 direcciones |
+| **`ESPACIO`** | Cambiar entre **Mundo Real** y **Mundo de los Ecos** |
+| **`E`** | Interactuar (recoger objeto, soltar en el mundo activo, colocar en pedestal o abrir puertas con llave) |
+| **`R`** | Reiniciar el nivel actual |
+| **`ESC`** | Pausar / Reanudar |
+
+### Reglas clave de la mecánica dimensional
+- **Silueta fantasma:** Las paredes y elementos del mundo inactivo no desaparecen; bajan su opacidad para que puedas planear cada cruce.
+- **Seguridad anti-atasco:** No puedes cambiar de mundo si en tu posición actual hay una pared en la dimensión destino.
+- **Inventario de 1 objeto:** El objeto que cargas en la mano **viaja contigo entre dimensiones**. Al soltarlo (`E`), queda anclado en la dimensión que esté activa en ese momento.
+
+---
+
+## Niveles y Mecánicas
+
+### Nivel 1 — *El Jardín Olvidado* (`01_Nivel_Jardin`)
+Exterior otoñal cálido (Mundo Real) frente a un bosque bioluminiscente azul/cian (Mundo de los Ecos).  
+**Objetivo:** Recuperar **3 Semillas de Luz** en las 3 alas del mapa y colocarlas en los pedestales del Gran Árbol Marchito para hacerlo florecer y abrir el portal al Nivel 2.
+- **Ríos y Puentes Fantasma:** Los ríos bloquean el paso en el Mundo Real, pero se convierten en puentes cruzables en el Mundo de los Ecos.
+- **Laberintos Alternados:** Muros complementarios entre Real y Ecos que requieren alternar dimensiones en zonas seguras.
+- **Placas de Presión Interdimensionales:** Deja una piedra rúnica sobre una placa en el Mundo de los Ecos para abrir y mantener abierta una reja en el Mundo Real (conectadas por un conducto luminoso de energía).
+- **Llaves y Puertas Cerradas:** Consigue llaves ocultas en mini-bóvedas para desbloquear santuarios cerrados.
+
+### Nivel 2 — *El Observatorio Astral* (`02_Nivel_Reloj`)
+Interior de madera y mármol dorado (Mundo Real) frente a un vacío astral morado/magenta (Mundo de los Ecos).  
+**Objetivo:** Conseguir las 3 piezas específicas del **Reloj Astral** (**Engranaje**, **Cristal Lunar** y **Péndulo Estelar**) y colocar cada una en su ranura correspondiente para restaurar el reloj y completar el juego.
+- **Zonas de Interferencia (`NoShiftZone`):** Áreas con aura roja donde está prohibido cambiar de mundo; debes elegir tu dimensión antes de entrar.
+- **Centinelas de Sombra (`ShadowPatrol`):** Orbes oscuros que patrullan solo en el Mundo de los Ecos. Cambia al Mundo Real para esconderte y dejarlos pasar; si te atrapan en Ecos, regresas al punto seguro y el objeto que cargabas vuelve a su origen.
+- **Espejos Astrales (`WarpMirror`):** Teletransportadores en el Mundo de los Ecos que conectan cámaras selladas.
+- **Puertas Astrales (`LockedDoor`):** Puertas cerradas en el Mundo Real que requieren su llave correspondiente (`Llave de Bronce`, `Llave Astral`) para abrirse.
+
+---
+
+## Requisitos para Ejecutarlo
+
+- **Unity Editor:** `6000.6.9f1` (Unity 6) con plantilla **2D (URP)**.
+- **Unity Hub** instalado (Windows, Linux o macOS).
+- **Git** para clonar el repositorio.
+- **Entrada:** El proyecto ya viene configurado con `Active Input Handling = Both` (compatible con teclado clásico).
+
+---
+
+## Cómo Abrir y Probar el Juego
+
+1. Clona el repositorio:
+   ```bash
+   git clone https://github.com/becerrallan/EntreDosMundos.git
+   ```
+2. Abre **Unity Hub** → **Add** → **Add project from disk** y selecciona la carpeta `EntreDosMundos`.
+3. Abre el proyecto con **Unity `6000.6.9f1`** (la primera apertura tardará unos segundos mientras genera la carpeta `Library/`).
+4. En la ventana **Project**, abre:
+   ```
+   Assets/Scenes/00_MainMenu.unity
+   ```
+5. *(Recomendado)* En la pestaña **Game**, selecciona la relación de aspecto **`16:9 Aspect`** o **`1920x1080`**.
+6. Pulsa **Play (▶)** para jugar desde el menú principal, o abre directamente `01_Nivel_Jardin.unity` / `02_Nivel_Reloj.unity` para probar un nivel específico.
+
+> **Nota para desarrolladores:** Si en algún momento necesitas regenerar las 3 escenas, los sprites procedurales o las colisiones desde cero, usa el menú superior de Unity:  
+> **`Ecos del Umbral > Construir Juego Completo (3 Escenas + Assets)`**.
+
+---
+
+## Estructura del Proyecto
+
+```text
+Assets/
+├── Art/
+│   ├── Generated/          # Sprites 128x128, UI 9-slice, íconos Sol/Luna y materiales
+│   └── Tiles/              # Tile assets para ambos mundos
+├── Editor/
+│   └── EcosDelUmbralSceneBuilder.cs  # Generador automatizado de escenas y assets
+├── Scenes/
+│   ├── 00_MainMenu.unity   # Menú principal animado (Día/Noche), selector de nivel y controles
+│   ├── 01_Nivel_Jardin.unity
+│   └── 02_Nivel_Reloj.unity
+├── Scripts/
+│   ├── Core/               # WorldManager, WorldObject, PlayerController, PlayerInventory, CarryableItem, LevelGoalManager
+│   ├── Mechanics/          # GoalPedestal, LevelExitPortal, PressurePlate, LinkedDoor, TreeBloomVisual, NoShiftZone, ShadowPatrol, WarpMirror, LockedDoor, ClockRestoreVisual
+│   ├── UI/                 # MainMenuUI, GameHUD, PauseMenuUI, VictoryUI
+│   └── Juice/              # CameraFollowAndShake, AudioManager (música dual + SFX), WorldShiftVFX, FloatingEffect, UIButtonJuice, SceneFadeTransition
+└── Settings/               # Configuración URP 2D y volumen global de Bloom/Vignette
+```
+
+### Layers configuradas
+- `Layer 6`: `Player`
+- `Layer 7`: `Walls_Real`
+- `Layer 8`: `Walls_Echo`
+- `Layer 9`: `Interactable`
+
+---
+
+## Cómo Exportar un Ejecutable (Build)
+
+1. En Unity ve a **`File > Build Profiles`** y verifica que las 3 escenas estén en la lista en orden: `00_MainMenu`, `01_Nivel_Jardin`, `02_Nivel_Reloj`.
+2. Selecciona tu plataforma (**Windows**, **Linux** o **WebGL**) y haz clic en **`Build`** eligiendo una carpeta fuera de `Assets/` (por ejemplo `Builds/`).
+3. Comprime la carpeta completa generada en un `.zip` para compartirlo.

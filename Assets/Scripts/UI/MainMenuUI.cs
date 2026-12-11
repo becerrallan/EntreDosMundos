@@ -1,0 +1,83 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Controlador del Menú Principal (00_MainMenu).
+/// Permite iniciar partida, seleccionar nivel, ver controles y salir.
+/// </summary>
+public class MainMenuUI : MonoBehaviour
+{
+    [Header("Escenas")]
+    [SerializeField] private string level1SceneName = "01_Nivel_Jardin";
+    [SerializeField] private string level2SceneName = "02_Nivel_Reloj";
+
+    [Header("Paneles")]
+    [SerializeField] private GameObject mainButtonsPanel;
+    [SerializeField] private GameObject levelSelectPanel;
+    [SerializeField] private GameObject controlsPanel;
+
+    private void Start()
+    {
+        Time.timeScale = 1f;
+        ShowMainPanel();
+    }
+
+    public void PlayFromStart()
+    {
+        LoadScene(level1SceneName);
+    }
+
+    public void LoadLevel1()
+    {
+        LoadScene(level1SceneName);
+    }
+
+    public void LoadLevel2()
+    {
+        LoadScene(level2SceneName);
+    }
+
+    public void ShowMainPanel()
+    {
+        SetPanelStates(main: true, levelSelect: false, controls: false);
+    }
+
+    public void ShowLevelSelectPanel()
+    {
+        SetPanelStates(main: false, levelSelect: true, controls: false);
+    }
+
+    public void ShowControlsPanel()
+    {
+        SetPanelStates(main: false, levelSelect: false, controls: true);
+    }
+
+    public void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    private void SetPanelStates(bool main, bool levelSelect, bool controls)
+    {
+        if (mainButtonsPanel != null) mainButtonsPanel.SetActive(main);
+        if (levelSelectPanel != null) levelSelectPanel.SetActive(levelSelect);
+        if (controlsPanel != null) controlsPanel.SetActive(controls);
+    }
+
+    private void LoadScene(string sceneName)
+    {
+        Time.timeScale = 1f;
+        if (PlayerController.CustomSceneLoader != null)
+        {
+            PlayerController.CustomSceneLoader.Invoke(sceneName);
+        }
+        else
+        {
+            SceneManager.LoadScene(sceneName);
+        }
+    }
+}
