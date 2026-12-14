@@ -16,9 +16,17 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] private GameObject levelSelectPanel;
     [SerializeField] private GameObject controlsPanel;
 
+    private AstralMenu archive;
+
     private void Start()
     {
         Time.timeScale = 1f;
+        archive = gameObject.AddComponent<AstralMenu>();
+        if (!archive.Build(this))
+        {
+            Destroy(archive);
+            archive = null;
+        }
         ShowMainPanel();
     }
 
@@ -63,6 +71,11 @@ public class MainMenuUI : MonoBehaviour
 
     private void SetPanelStates(bool main, bool levelSelect, bool controls)
     {
+        if (archive)
+        {
+            archive.Show(main ? 0 : levelSelect ? 1 : 2);
+            return;
+        }
         if (mainButtonsPanel != null) mainButtonsPanel.SetActive(main);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(levelSelect);
         if (controlsPanel != null) controlsPanel.SetActive(controls);
