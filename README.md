@@ -1,7 +1,32 @@
 # Ecos del Umbral
 
-**Ecos del Umbral** es un juego 2D Top-Down de puzzles y exploración dimensional desarrollado en **Unity 6 (URP 2D)**.  
-El jugador alterna en tiempo real entre dos dimensiones superpuestas —el **Mundo Real** y el **Mundo de los Ecos**— donde el mundo inactivo permanece visible como una silueta fantasma para planificar rutas, mover objetos entre dimensiones y resolver acertijos.
+**Ecos del Umbral** es un juego 2D Top-Down de puzzles y exploración dimensional desarrollado en **Unity 6 (URP 2D)** para la asignatura **Lenguajes de Programación**.  
+El jugador alterna en tiempo real entre dos dimensiones superpuestas —el **Mundo Real** y el **Mundo de los Ecos**— donde el mundo inactivo permanece visible como una silueta fantasma para planificar rutas, mover objetos entre dimensiones, esquivar peligros y resolver acertijos.
+
+---
+
+## Distribución de Roles y Responsabilidades (Grupo de 2)
+
+> Registrado el **14 de diciembre de 2026**.
+
+| Rol | Integrante | Escena individual | Conceptos de grupo asignados | Carpeta de scripts |
+|---|---|---|---|---|
+| **Estudiante A** | **Allan Becerra** | `01_Nivel_Jardin` (*El Jardín Olvidado*) | `GameManager` con eventos (`5`) + Interfaz común `IInteractable` (`3`) + `GameHUD` global | `Assets/Scripts/Allan/` y `Assets/Scripts/Comun/` |
+| **Estudiante B** | **Bryan** | `02_Nivel_Reloj` (*El Observatorio Astral*) | Colecciones genéricas y consultas LINQ (`7`) + Guardado JSON con `try/catch` (`8`) | `Assets/Scripts/Bryan/` |
+| **Todos** | **Allan y Bryan** | `00_MainMenu` y `03_Final` | Integración de escenas, créditos, pruebas y build final | `Assets/Scripts/Comun/` |
+
+### Evidencia de los 8 conceptos de programación
+
+| # | Concepto | Alcance | Dónde está implementado |
+|---|---|---|---|
+| 1 | Clases, encapsulamiento y propiedades validadas | Individual | `GameManager`, `RegistroObjeto`, `PeligroJardinBase`, `EsporaCorrupta`, `CentinelaBrote` (Escena 1) · Escena 2 (Bryan) |
+| 2 | Herencia y polimorfismo (`abstract`/`virtual` + `override`) | Individual | Escena 1: `PeligroJardinBase` → `EsporaCorrupta` y `CentinelaBrote` · Escena 2 (Bryan) |
+| 3 | Interfaces | Grupo | `IInteractable` implementada por `CarryableItem`, `GoalPedestal`, `LockedDoor` y `WarpMirror` |
+| 4 | Enumeraciones y máquina de estados (`enum` + `switch`) | Individual | Escena 1: `EstadoEspora` (`EsporaCorrupta`) y `EstadoCentinela` (`CentinelaBrote`) · Escena 2 (Bryan) |
+| 5 | Eventos y delegados en `GameManager` + HUD | Grupo | `GameManager` (`OnVidasCambiadas`, `OnPuntajeCambiado`, `OnTiempoCambiado`, `OnDerrota`) suscritos en `GameHUD` (`OnEnable`/`OnDisable`) |
+| 6 | Corrutinas (`IEnumerator` + `yield return`) | Individual | Escena 1: `PeligroJardinBase`, `EsporaCorrupta`, `CentinelaBrote` · Escena 2: `ClockRestoreVisual` y mecánicas de Bryan |
+| 7 | Colecciones genéricas y lambdas (LINQ) | Grupo | Módulo de estadísticas y resumen LINQ (`Where`, `OrderBy`, `Sum`) sobre `GameManager.ObjetosRecolectados` (Bryan) |
+| 8 | Persistencia JSON y manejo de excepciones | Grupo | Sistema de guardado JSON (`JsonUtility` + `File` + `try/catch`) conectado a `GameManager` y al botón *Continuar* (Bryan) |
 
 ---
 
@@ -31,6 +56,7 @@ Exterior otoñal cálido (Mundo Real) frente a un bosque bioluminiscente azul/ci
 - **Laberintos Alternados:** Muros complementarios entre Real y Ecos que requieren alternar dimensiones en zonas seguras.
 - **Placas de Presión Interdimensionales:** Deja una piedra rúnica sobre una placa en el Mundo de los Ecos para abrir y mantener abierta una reja en el Mundo Real (conectadas por un conducto luminoso de energía).
 - **Llaves y Puertas Cerradas:** Consigue llaves ocultas en mini-bóvedas para desbloquear santuarios cerrados.
+- **Peligros Dimensionales y Derrota:** Esquiva **Esporas Corruptas** (`EsporaCorrupta`) y **Centinelas de Brote** (`CentinelaBrote`) usando la mecánica dimensional. El jugador cuenta con **3 vidas** y un **tiempo límite** por nivel; perder todas las vidas o agotar el tiempo activa la pantalla de Derrota.
 
 ### Nivel 2 — *El Observatorio Astral* (`02_Nivel_Reloj`)
 Interior de madera y mármol dorado (Mundo Real) frente a un vacío astral morado/magenta (Mundo de los Ecos).  
@@ -81,14 +107,14 @@ Assets/
 ├── Editor/
 │   └── EcosDelUmbralSceneBuilder.cs  # Generador automatizado de escenas y assets
 ├── Scenes/
-│   ├── 00_MainMenu.unity   # Menú principal animado (Día/Noche), selector de nivel y controles
+│   ├── 00_MainMenu.unity   # Menú principal animado, continuar, selector de nivel, controles y créditos
 │   ├── 01_Nivel_Jardin.unity
-│   └── 02_Nivel_Reloj.unity
+│   ├── 02_Nivel_Reloj.unity
+│   └── 03_Final.unity      # Escena final con resumen de puntaje, tiempo, vidas y objetos recolectados
 ├── Scripts/
-│   ├── Core/               # WorldManager, WorldObject, PlayerController, PlayerInventory, CarryableItem, LevelGoalManager
-│   ├── Mechanics/          # GoalPedestal, LevelExitPortal, PressurePlate, LinkedDoor, TreeBloomVisual, NoShiftZone, ShadowPatrol, WarpMirror, LockedDoor, ClockRestoreVisual
-│   ├── UI/                 # MainMenuUI, GameHUD, PauseMenuUI, VictoryUI
-│   └── Juice/              # CameraFollowAndShake, AudioManager (música dual + SFX), WorldShiftVFX, FloatingEffect, UIButtonJuice, SceneFadeTransition
+│   ├── Comun/              # GameManager, RegistroObjeto, IInteractable, WorldManager, PlayerController, GameHUD, FinalSceneUI, audio y VFX
+│   ├── Allan/              # Escena 1: PeligroJardinBase, EsporaCorrupta, CentinelaBrote, EstadoEspora, EstadoCentinela, ControladorJardin, PressurePlate, LinkedDoor, TreeBloomVisual
+│   └── Bryan/              # Escena 2 y visuales: ShadowPatrol, NoShiftZone, WarpMirror, ClockRestoreVisual, StarArchive, MoonGarden, AstralMenu, AstralEffects (+ LINQ y Guardado JSON)
 └── Settings/               # Configuración URP 2D y volumen global de Bloom/Vignette
 ```
 
@@ -102,6 +128,6 @@ Assets/
 
 ## Cómo Exportar un Ejecutable (Build)
 
-1. En Unity ve a **`File > Build Profiles`** y verifica que las 3 escenas estén en la lista en orden: `00_MainMenu`, `01_Nivel_Jardin`, `02_Nivel_Reloj`.
+1. En Unity ve a **`File > Build Profiles`** y verifica que las 4 escenas estén en la lista en orden: `00_MainMenu`, `01_Nivel_Jardin`, `02_Nivel_Reloj`, `03_Final`.
 2. Selecciona tu plataforma (**Windows**, **Linux** o **WebGL**) y haz clic en **`Build`** eligiendo una carpeta fuera de `Assets/` (por ejemplo `Builds/`).
 3. Comprime la carpeta completa generada en un `.zip` para compartirlo.
