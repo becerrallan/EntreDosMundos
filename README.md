@@ -12,21 +12,21 @@ El jugador alterna en tiempo real entre dos dimensiones superpuestas —el **Mun
 | Rol | Integrante | Escena individual | Conceptos de grupo asignados | Carpeta de scripts |
 |---|---|---|---|---|
 | **Estudiante A** | **Allan Becerra** | `01_Nivel_Jardin` (*El Jardín Olvidado*) | `GameManager` con eventos (`5`) + Interfaz común `IInteractable` (`3`) + `GameHUD` global | `Assets/Scripts/Allan/` y `Assets/Scripts/Comun/` |
-| **Estudiante B** | **Bryan** | `02_Nivel_Reloj` (*El Observatorio Astral*) | Colecciones genéricas y consultas LINQ (`7`) + Guardado JSON con `try/catch` (`8`) | `Assets/Scripts/Bryan/` |
-| **Todos** | **Allan y Bryan** | `00_MainMenu` y `03_Final` | Integración de escenas, créditos, pruebas y build final | `Assets/Scripts/Comun/` |
+| **Estudiante B** | **Bryan Grogan** | `02_Nivel_Reloj` (*El Observatorio Astral*) | Colecciones genéricas y consultas LINQ (`7`) + Guardado JSON con `try/catch` (`8`) | `Assets/Scripts/Bryan/` |
+| **Todos** | **Allan Becerra y Bryan Grogan** | `00_MainMenu` y `03_Final` | Integración de escenas, créditos, pruebas y build final | `Assets/Scripts/Comun/` |
 
 ### Evidencia de los 8 conceptos de programación
 
 | # | Concepto | Alcance | Dónde está implementado |
 |---|---|---|---|
-| 1 | Clases, encapsulamiento y propiedades validadas | Individual | `GameManager`, `RegistroObjeto`, `PeligroJardinBase`, `EsporaCorrupta`, `CentinelaBrote` (Escena 1) · Escena 2 (Bryan) |
-| 2 | Herencia y polimorfismo (`abstract`/`virtual` + `override`) | Individual | Escena 1: `PeligroJardinBase` → `EsporaCorrupta` y `CentinelaBrote` · Escena 2 (Bryan) |
+| 1 | Clases, encapsulamiento y propiedades validadas | Individual | Escena 1: `GameManager`, `RegistroObjeto`, `PeligroJardinBase`, `EsporaCorrupta`, `CentinelaBrote` · Escena 2: `EntidadObservatorioBase` (`Alcance`), `DatosPartida` (`EsValida`) |
+| 2 | Herencia y polimorfismo (`abstract`/`virtual` + `override`) | Individual | Escena 1: `PeligroJardinBase` → `EsporaCorrupta` y `CentinelaBrote` · Escena 2: `EntidadObservatorioBase` → `ShadowPatrol` y `PenduloAstral` |
 | 3 | Interfaces | Grupo | `IInteractable` implementada por `CarryableItem`, `GoalPedestal`, `LockedDoor` y `WarpMirror` |
-| 4 | Enumeraciones y máquina de estados (`enum` + `switch`) | Individual | Escena 1: `EstadoEspora` (`EsporaCorrupta`) y `EstadoCentinela` (`CentinelaBrote`) · Escena 2 (Bryan) |
+| 4 | Enumeraciones y máquina de estados (`enum` + `switch`) | Individual | Escena 1: `EstadoEspora` (`EsporaCorrupta`) y `EstadoCentinela` (`CentinelaBrote`) · Escena 2: `EstadoSombraAstral` (`ShadowPatrol`) |
 | 5 | Eventos y delegados en `GameManager` + HUD | Grupo | `GameManager` (`OnVidasCambiadas`, `OnPuntajeCambiado`, `OnTiempoCambiado`, `OnDerrota`) suscritos en `GameHUD` (`OnEnable`/`OnDisable`) |
-| 6 | Corrutinas (`IEnumerator` + `yield return`) | Individual | Escena 1: `PeligroJardinBase`, `EsporaCorrupta`, `CentinelaBrote` · Escena 2: `ClockRestoreVisual` y mecánicas de Bryan |
-| 7 | Colecciones genéricas y lambdas (LINQ) | Grupo | Módulo de estadísticas y resumen LINQ (`Where`, `OrderBy`, `Sum`) sobre `GameManager.ObjetosRecolectados` (Bryan) |
-| 8 | Persistencia JSON y manejo de excepciones | Grupo | Sistema de guardado JSON (`JsonUtility` + `File` + `try/catch`) conectado a `GameManager` y al botón *Continuar* (Bryan) |
+| 6 | Corrutinas (`IEnumerator` + `yield return`) | Individual | Escena 1: `PeligroJardinBase`, `EsporaCorrupta`, `CentinelaBrote`, `GameManager` · Escena 2: `PenduloAstral` (`Recargar`) y `ClockRestoreVisual` |
+| 7 | Colecciones genéricas y lambdas (LINQ) | Grupo | `ResumenEstadisticasLinq` (`Where`, `OrderByDescending`, `ThenBy`, `Sum`, `GroupBy`, `Select`) sobre `GameManager.ObjetosRecolectados`, mostrado en `03_Final` |
+| 8 | Persistencia JSON y manejo de excepciones | Grupo | `SistemaGuardado` + `DatosPartida` (`JsonUtility` + `File` + `try/catch`) conectado a `GameManager`, al Diario de Pausa (`DiarioPausa`) y al botón *Continuar* en `AstralMenu` |
 
 ---
 
@@ -62,9 +62,11 @@ Exterior otoñal cálido (Mundo Real) frente a un bosque bioluminiscente azul/ci
 Interior de madera y mármol dorado (Mundo Real) frente a un vacío astral morado/magenta (Mundo de los Ecos).  
 **Objetivo:** Conseguir las 3 piezas específicas del **Reloj Astral** (**Engranaje**, **Cristal Lunar** y **Péndulo Estelar**) y colocar cada una en su ranura correspondiente para restaurar el reloj y completar el juego.
 - **Zonas de Interferencia (`NoShiftZone`):** Áreas con aura roja donde está prohibido cambiar de mundo; debes elegir tu dimensión antes de entrar.
-- **Centinelas de Sombra (`ShadowPatrol`):** Orbes oscuros que patrullan solo en el Mundo de los Ecos. Cambia al Mundo Real para esconderte y dejarlos pasar; si te atrapan en Ecos, regresas al punto seguro y el objeto que cargabas vuelve a su origen.
+- **Centinelas de Sombra (`ShadowPatrol`):** Orbes oscuros en el Mundo de los Ecos con máquina de estados (`Patrullar`, `Alerta`, `Perseguir`, `Enfriamiento`). Cambia al Mundo Real para esconderte; si te atrapan en Ecos, restan 1 vida, regresas al punto seguro y el objeto que cargabas vuelve a su origen.
+- **Péndulo Astral (`PenduloAstral`):** Obstáculo oscilante en el Mundo Real que quita 1 vida al impacto y entra en recarga con una corrutina.
 - **Espejos Astrales (`WarpMirror`):** Teletransportadores en el Mundo de los Ecos que conectan cámaras selladas.
 - **Puertas Astrales (`LockedDoor`):** Puertas cerradas en el Mundo Real que requieren su llave correspondiente (`Llave de Bronce`, `Llave Astral`) para abrirse.
+- **Guardado JSON y Diario de Pausa (`SistemaGuardado`, `DiarioPausa`):** Permite guardar y reanudar la partida desde el menú principal (*Continuar*) con validación de integridad y manejo de excepciones.
 
 ---
 
@@ -106,15 +108,16 @@ Assets/
 │   └── Tiles/              # Tile assets para ambos mundos
 ├── Editor/
 │   └── EcosDelUmbralSceneBuilder.cs  # Generador automatizado de escenas y assets
+├── Resources/              # Arte de alta resolución (Guardian, MoonGarden, StarArchive, AstralMenu, Diario)
 ├── Scenes/
 │   ├── 00_MainMenu.unity   # Menú principal animado, continuar, selector de nivel, controles y créditos
 │   ├── 01_Nivel_Jardin.unity
 │   ├── 02_Nivel_Reloj.unity
-│   └── 03_Final.unity      # Escena final con resumen de puntaje, tiempo, vidas y objetos recolectados
+│   └── 03_Final.unity      # Escena final con resumen LINQ de puntaje, tiempo, vidas y objetos recolectados
 ├── Scripts/
 │   ├── Comun/              # GameManager, RegistroObjeto, IInteractable, WorldManager, PlayerController, GameHUD, FinalSceneUI, audio y VFX
 │   ├── Allan/              # Escena 1: PeligroJardinBase, EsporaCorrupta, CentinelaBrote, EstadoEspora, EstadoCentinela, ControladorJardin, PressurePlate, LinkedDoor, TreeBloomVisual
-│   └── Bryan/              # Escena 2 y visuales: ShadowPatrol, NoShiftZone, WarpMirror, ClockRestoreVisual, StarArchive, MoonGarden, AstralMenu, AstralEffects (+ LINQ y Guardado JSON)
+│   └── Bryan/              # Escena 2, LINQ, JSON y visuales: EntidadObservatorioBase, ShadowPatrol, EstadoSombraAstral, PenduloAstral, NoShiftZone, WarpMirror, ClockRestoreVisual, SistemaGuardado, DatosPartida, ResumenEstadisticasLinq, DiarioPausa, StarArchive, MoonGarden, AstralMenu, AstralOption, MenuArtScale, AstralEffects
 └── Settings/               # Configuración URP 2D y volumen global de Bloom/Vignette
 ```
 
