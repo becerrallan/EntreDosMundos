@@ -30,6 +30,7 @@ public class LevelGoalManager : MonoBehaviour
     public string ObjectiveLabel => objectiveLabel;
     public bool IsFinalLevel => isFinalLevel;
     public int TotalCount => pedestals.Count;
+    public IReadOnlyList<GoalPedestal> Pedestals => pedestals;
     public int FilledCount { get; private set; }
     public bool IsCompleted { get; private set; }
 

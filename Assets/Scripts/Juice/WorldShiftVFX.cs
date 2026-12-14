@@ -37,6 +37,7 @@ public class WorldShiftVFX : MonoBehaviour
         WorldManager.OnWorldChanged += HandleWorldChanged;
         WorldManager.OnShiftBlocked += HandleShiftBlocked;
         WarpMirror.OnAnyWarpMirrorUsed += HandleWarp;
+        PlayerInventory.OnAnyItemPickedUp += HandlePickup;
         GoalPedestal.OnAnyPedestalFilled += HandlePedestal;
     }
 
@@ -45,6 +46,7 @@ public class WorldShiftVFX : MonoBehaviour
         WorldManager.OnWorldChanged -= HandleWorldChanged;
         WorldManager.OnShiftBlocked -= HandleShiftBlocked;
         WarpMirror.OnAnyWarpMirrorUsed -= HandleWarp;
+        PlayerInventory.OnAnyItemPickedUp -= HandlePickup;
         GoalPedestal.OnAnyPedestalFilled -= HandlePedestal;
     }
 
@@ -90,6 +92,18 @@ public class WorldShiftVFX : MonoBehaviour
         {
             PlayPulse(blockedColor, 1.85f, 10);
         }
+    }
+
+    private void HandlePickup(CarryableItem item)
+    {
+        if (!burstParticles) return;
+        var burst = new ParticleSystem.EmitParams
+        {
+            startColor = WorldManager.Instance != null && WorldManager.Instance.CurrentWorld == WorldType.Echo
+                ? echoShiftColor : realShiftColor,
+            startSize = 0.11f
+        };
+        burstParticles.Emit(burst, 8);
     }
 
     private void HandleWarp()

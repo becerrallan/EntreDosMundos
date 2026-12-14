@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Controlador Top-Down 2D del jugador con movimiento fluido (aceleración/desaceleración),
@@ -46,7 +45,9 @@ public class PlayerController : MonoBehaviour
     public bool ControlsEnabled { get; private set; } = true;
     public PlayerInventory Inventory => _inventory;
 
+    private GuardianVisual guardian;
     private Rigidbody2D _rb;
+    private PhysicsMaterial2D slideMaterial;
     private PlayerInventory _inventory;
     private Vector2 _moveInput;
     private Vector2 _smoothedVelocity;
@@ -61,6 +62,13 @@ public class PlayerController : MonoBehaviour
         _rb = GetComponent<Rigidbody2D>();
         _inventory = GetComponent<PlayerInventory>();
 
+        // Sin fricción lateral, el personaje puede seguir avanzando paralelo al muro.
+        if (_rb.sharedMaterial == null)
+        {
+            slideMaterial = new PhysicsMaterial2D("Deslizamiento del jugador") { friction = 0f, bounciness = 0f };
+            _rb.sharedMaterial = slideMaterial;
+        }
+        _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         _rb.gravityScale = 0f;
         _rb.freezeRotation = true;
         _rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -86,6 +94,21 @@ public class PlayerController : MonoBehaviour
             int interactableLayer = LayerMask.NameToLayer("Interactable");
             interactableMask = interactableLayer != -1 ? (LayerMask)(1 << interactableLayer) : ~0;
         }
+    }
+
+    private void Start()
+    {
+        guardian = GuardianVisual.Create(bodyRenderer);
+        if (guardian == null) return;
+        guardian.Animate(LastFacingDirection, false, 0f, 0f);
+        if (_inventory.HoldPoint != null)
+            _inventory.HoldPoint.localPosition = Vector3.up * 1.03f;
+    }
+
+    private void OnDestroy()
+    {
+        guardian?.Dispose();
+        if (slideMaterial != null) Destroy(slideMaterial);
     }
 
     private void OnEnable()
@@ -154,7 +177,7 @@ public class PlayerController : MonoBehaviour
         {
             LastFacingDirection = _moveInput.normalized;
 
-            if (bodyRenderer != null && Mathf.Abs(_moveInput.x) > 0.05f)
+            if (guardian == null && bodyRenderer != null && Mathf.Abs(_moveInput.x) > 0.05f)
             {
                 bodyRenderer.flipX = _moveInput.x < 0f;
             }
@@ -205,6 +228,8 @@ public class PlayerController : MonoBehaviour
             targetScale.y *= 1f - breath;
         }
 
+        guardian?.Animate(LastFacingDirection, isMoving, _walkAnimTime, dt);
+
         if (_squashTimer > 0f)
         {
             _squashTimer -= dt;
@@ -252,6 +277,12 @@ public class PlayerController : MonoBehaviour
                 ? interactable.InteractionTransform
                 : col.transform;
 
+            // Las llaves y semillas no se pueden recoger a través de una pared.
+            var world = WorldManager.Instance;
+            if (interactable is CarryableItem && world != null &&
+                Physics2D.Linecast(_rb.position, targetTransform.position, world.GetWallMask(world.CurrentWorld)))
+                continue;
+
             float distSqr = ((Vector2)targetTransform.position - (Vector2)transform.position).sqrMagnitude;
 
             if (interactable.CanInteract(gameObject))
@@ -284,7 +315,7 @@ public class PlayerController : MonoBehaviour
         }
         else if (!string.IsNullOrEmpty(fallbackHint))
         {
-            CurrentPrompt = fallbackHint;
+            CurrentPrompt = _inventory.HasItem ? $"{fallbackHint} · [E] Soltar" : fallbackHint;
         }
         else if (_inventory.HasItem)
         {
@@ -342,12 +373,18 @@ public class PlayerController : MonoBehaviour
 
         if (_inventory.HasItem)
         {
-            _inventory.DropCurrentItem(LastFacingDirection);
-            TriggerSquashPop();
+            if (_inventory.DropCurrentItem(LastFacingDirection))
+                TriggerSquashPop();
+            else
+                FindAnyObjectByType<GameHUD>()?.ShowAlert("No hay espacio para soltar el objeto.");
         }
     }
 
-    private void HandleWorldChangedPop(WorldType world) => TriggerSquashPop();
+    private void HandleWorldChangedPop(WorldType world)
+    {
+        guardian?.Pulse();
+        TriggerSquashPop();
+    }
     private void HandleItemPop(CarryableItem item) => TriggerSquashPop();
 
     public void TriggerSquashPop()
@@ -384,20 +421,11 @@ public class PlayerController : MonoBehaviour
     }
 
     /// <summary>
-    /// Reinicia el nivel actual.
+    /// Pide confirmación antes de descartar el progreso.
     /// </summary>
     public void RestartCurrentLevel()
     {
-        Time.timeScale = 1f;
-        string sceneName = SceneManager.GetActiveScene().name;
-        if (CustomSceneLoader != null)
-        {
-            CustomSceneLoader.Invoke(sceneName);
-        }
-        else
-        {
-            SceneManager.LoadScene(sceneName);
-        }
+        FindAnyObjectByType<PauseMenuUI>()?.RestartLevel();
     }
 
     private void OnDrawGizmosSelected()

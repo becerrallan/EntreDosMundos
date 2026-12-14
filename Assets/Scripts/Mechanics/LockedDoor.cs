@@ -3,13 +3,12 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Puerta cerrada en el Mundo Real (Nivel 2) que solo se abre presionando E
-/// mientras el jugador carga la LlaveAstral (consumiendo la llave).
+/// Puerta que consume la llave configurada para ella al abrirse con E.
 /// </summary>
 [RequireComponent(typeof(WorldObject))]
 public class LockedDoor : MonoBehaviour, IInteractable
 {
-    public static event Action OnAnyLockedDoorOpened;
+    public static event Action<string> OnAnyLockedDoorOpened;
 
     [Header("Llave Requerida")]
     [SerializeField] private string requiredKeyId = "LlaveAstral";
@@ -116,6 +115,6 @@ public class LockedDoor : MonoBehaviour, IInteractable
             doorLight.enabled = false;
         }
 
-        OnAnyLockedDoorOpened?.Invoke();
+        OnAnyLockedDoorOpened?.Invoke(requiredKeyDisplayName);
     }
 }

@@ -337,7 +337,14 @@ public class WorldManager : MonoBehaviour
     {
         LayerMask targetMask = GetWallMask(targetWorld);
         Vector2 checkPoint = position + overlapCheckOffset;
-        Collider2D hit = Physics2D.OverlapCircle(checkPoint, overlapCheckRadius, targetMask);
+        float radius = overlapCheckRadius;
+        if (playerTransform != null && playerTransform.TryGetComponent(out CircleCollider2D body))
+        {
+            Vector3 scale = body.transform.lossyScale;
+            radius = Mathf.Max(radius, body.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y)));
+            checkPoint += (Vector2)body.transform.TransformVector(body.offset);
+        }
+        Collider2D hit = Physics2D.OverlapCircle(checkPoint, radius, targetMask);
         return hit == null;
     }
 

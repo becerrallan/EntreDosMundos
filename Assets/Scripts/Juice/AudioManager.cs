@@ -184,7 +184,7 @@ public class AudioManager : MonoBehaviour
     private void HandlePedestalFilled(GoalPedestal pedestal) => PlaySfx(pedestalClip, 0.95f, 1f);
     private void HandleGoalCompleted(LevelGoalManager manager) => PlaySfx(victoryClip, 1f, 1f);
     private void HandlePlateChanged(bool pressed) => PlaySfx(plateClip, 0.8f, pressed ? 1.15f : 0.82f);
-    private void HandleDoorUnlocked() => PlaySfx(doorUnlockClip, 0.92f, 1f);
+    private void HandleDoorUnlocked(string keyName) => PlaySfx(doorUnlockClip, 0.92f, 1f);
     private void HandleWarpUsed() => PlaySfx(warpClip, 0.9f, 1f);
     private void HandleCaught() => PlaySfx(caughtClip, 0.95f, 1f);
     private void HandleFootstep() => PlaySfx(footstepClip, 0.24f, Random.Range(0.92f, 1.1f));
