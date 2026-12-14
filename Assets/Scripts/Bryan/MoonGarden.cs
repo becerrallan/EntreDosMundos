@@ -1,3 +1,4 @@
+﻿// Ambientación del jardín — Autor: Bryan
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;

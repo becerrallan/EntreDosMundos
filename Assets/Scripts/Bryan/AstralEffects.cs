@@ -1,3 +1,4 @@
+﻿// Destellos y pétalos del menú — Autor: Bryan
 using UnityEngine;
 using UnityEngine.UI;
 

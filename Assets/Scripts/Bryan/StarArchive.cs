@@ -1,3 +1,4 @@
+﻿// Ambientación del Observatorio — Autor: Bryan
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -21,6 +22,7 @@ public sealed class StarArchive : MonoBehaviour
 
     public void Build(Transform clock)
     {
+        new GameObject("Péndulo astral").AddComponent<PenduloAstral>();
         var world = WorldManager.Instance;
         var atlas = Resources.Load<Texture2D>("StarArchive");
         var shader = Shader.Find("Sprites/Default");

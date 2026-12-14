@@ -1,3 +1,4 @@
+﻿// Restricción de cambio dimensional — Autor: Bryan
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 

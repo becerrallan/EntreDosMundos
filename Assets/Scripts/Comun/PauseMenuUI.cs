@@ -22,6 +22,7 @@ public class PauseMenuUI : MonoBehaviour
     private TMP_Text title;
     private Button resume, restart, menu, volume;
     private PlayerController player;
+    private DiarioPausa diario;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RestoreVolume()
@@ -51,6 +52,7 @@ public class PauseMenuUI : MonoBehaviour
         title.rectTransform.sizeDelta = new Vector2(470, 106);
         title.rectTransform.anchoredPosition = new Vector2(0, 150);
         RefreshVolume();
+        diario = DiarioPausa.Crear(pausePanel.transform.parent, this, ChangeVolume);
         SetPaused(false);
     }
 
@@ -109,6 +111,7 @@ public class PauseMenuUI : MonoBehaviour
     private void SetConfirmation(bool show)
     {
         confirming = show;
+        if (diario) diario.Confirmar(show);
         menu.gameObject.SetActive(!show);
         volume.gameObject.SetActive(!show);
         title.text = show
@@ -119,7 +122,7 @@ public class PauseMenuUI : MonoBehaviour
         ((RectTransform)restart.transform).anchoredPosition = new Vector2(0, show ? -90 : 4);
         resume.GetComponentInChildren<TMP_Text>(true).text = show ? "CANCELAR" : "REANUDAR";
         restart.GetComponentInChildren<TMP_Text>(true).text = show ? "SÍ, REINICIAR" : "REINICIAR NIVEL";
-        if (show && resume.isActiveAndEnabled) resume.Select();
+        if (!diario && show && resume.isActiveAndEnabled) resume.Select();
     }
 
     public void ReturnToMainMenu()
@@ -135,7 +138,8 @@ public class PauseMenuUI : MonoBehaviour
 
         if (pausePanel != null)
         {
-            pausePanel.SetActive(paused);
+            pausePanel.SetActive(paused && !diario);
+            if (diario) diario.Mostrar(paused);
         }
     }
 

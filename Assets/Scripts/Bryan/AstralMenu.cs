@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
 
+// Menú del reloj y navegación entre paneles — Autor: Bryan
 // Coordenadas de diseño en el mismo espacio que la ilustración, con origen arriba a la izquierda.
 public sealed class AstralMenu : MonoBehaviour
 {
@@ -43,14 +44,16 @@ public sealed class AstralMenu : MonoBehaviour
 
         pages[0]=Box(stage,"Inicio",0,0,Width,Height);
         focus[0]=Option(0,"JUGAR",380,menu.PlayFromStart);
-        Option(0,"SELECCIONAR NIVEL",457,menu.ShowLevelSelectPanel);
-        Option(0,"CONTROLES",534,menu.ShowControlsPanel);
-        Option(0,"CRÉDITOS",611,()=>Show(3));
-        Option(0,"SALIR",688,menu.QuitGame);
+        var continuar=Option(0,"CONTINUAR",454,menu.ContinueSavedGame);
+        continuar.interactable=GameManager.HayPartidaGuardadaCallback?.Invoke()==true;
+        Option(0,"SELECCIONAR NIVEL",528,menu.ShowLevelSelectPanel);
+        Option(0,"CONTROLES",602,menu.ShowControlsPanel);
+        Option(0,"CRÉDITOS",676,()=>Show(3));
+        Option(0,"SALIR",750,menu.QuitGame);
 
         Page(stage,1,"SELECCIONAR NIVEL");
-        focus[1]=Option(1,"El Jardín Olvidado",495,menu.LoadLevel1);
-        Option(1,"El Observatorio Astral",586,menu.LoadLevel2);
+        focus[1]=Option(1,"El Jardín Olvidado",495,()=>NuevaDesde(menu.LoadLevel1));
+        Option(1,"El Observatorio Astral",586,()=>NuevaDesde(menu.LoadLevel2));
         Option(1,"VOLVER",780,menu.ShowMainPanel);
 
         Page(stage,2,"CONTROLES");
@@ -65,10 +68,16 @@ public sealed class AstralMenu : MonoBehaviour
 
         Page(stage,3,"CRÉDITOS");
         Label(pages[3],"Diseño y desarrollo",70,478,550,55,31,Gold);
-        Label(pages[3],"Allan Becerra\nBryan",70,540,560,118,42,Ivory);
+        Label(pages[3],"Allan Becerra\nBryan Grogan",70,540,560,118,42,Ivory);
         Label(pages[3],"Creado con Unity",70,682,560,52,27,Ivory);
         focus[3]=Option(3,"VOLVER",780,menu.ShowMainPanel);
         return true;
+    }
+
+    static void NuevaDesde(UnityAction cargar)
+    {
+        if (GameManager.Instance) GameManager.Instance.IniciarNuevaPartida();
+        cargar();
     }
 
     void Page(Transform parent,int index,string heading)
@@ -141,56 +150,12 @@ public sealed class AstralMenu : MonoBehaviour
     void Update()
     {
         if (current!=0 && Input.GetKeyDown(KeyCode.Escape)) menu.ShowMainPanel();
-        if (EventSystem.current && !EventSystem.current.currentSelectedGameObject)
+        if (focus[current] && EventSystem.current && !EventSystem.current.currentSelectedGameObject)
             focus[current].Select();
     }
 
     void OnDestroy()
     {
         if (generated) Destroy(generated);
-    }
-}
-
-sealed class MenuArtScale : MonoBehaviour
-{
-    void LateUpdate()
-    {
-        float scale=((RectTransform)transform.parent).rect.width/1672f;
-        transform.localScale=new Vector3(scale,scale,1);
-    }
-}
-
-sealed class AstralOption : MonoBehaviour, IPointerEnterHandler
-{
-    Button button;
-    Text label;
-    RectTransform diamond;
-    Color baseColor,gold;
-    float glow;
-    public void Init(Button target,Text text,RectTransform marker,Color accent)
-    {
-        button=target;
-        label=text;
-        baseColor=text.color;
-        diamond=marker;
-        gold=accent;
-        diamond.gameObject.SetActive(false);
-    }
-
-    public void OnPointerEnter(PointerEventData data)
-    {
-        if (EventSystem.current.currentSelectedGameObject==gameObject) return;
-        button.Select();
-        if (AudioManager.Instance) AudioManager.Instance.PlayUiHover();
-    }
-
-    void Update()
-    {
-        bool active=EventSystem.current && EventSystem.current.currentSelectedGameObject==gameObject;
-        glow=Mathf.MoveTowards(glow,active?1:0,Time.unscaledDeltaTime*8);
-        label.color=Color.Lerp(baseColor,gold,glow);
-        label.rectTransform.anchoredPosition=new Vector2(69+10*glow,0);
-        diamond.gameObject.SetActive(active);
-        if (active) diamond.localScale=Vector3.one*(1+.12f*Mathf.Sin(Time.unscaledTime*4));
     }
 }
