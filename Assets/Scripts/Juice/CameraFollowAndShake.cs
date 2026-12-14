@@ -133,9 +133,23 @@ public class CameraFollowAndShake : MonoBehaviour
         _currentZoomOffset = deltaOrtho;
     }
 
+    private Transform gardenTree;
+
+    public void FrameGarden(Transform tree)
+    {
+        gardenTree = tree;
+    }
+
     private Vector3 CalculateDesiredPosition()
     {
         Vector3 pos = target.position + (Vector3)_currentLookAhead + followOffset;
+        if (gardenTree)
+        {
+            float nearTree = 1f - Mathf.SmoothStep(0f, 1f,
+                Mathf.InverseLerp(3f, 7f, Mathf.Abs(target.position.x - gardenTree.position.x)));
+            float lift = Mathf.Clamp(gardenTree.position.y + 4.9f - _baseOrthoSize - pos.y, 0f, 2.6f);
+            pos.y += nearTree * lift;
+        }
         if (useBounds)
         {
             pos.x = Mathf.Clamp(pos.x, minBounds.x, maxBounds.x);

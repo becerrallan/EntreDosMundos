@@ -74,13 +74,17 @@ public class PlayerInventory : MonoBehaviour
         }
 
         CarryableItem droppedItem = CurrentItem;
-        CurrentItem = null;
 
         WorldType activeWorld = WorldManager.Instance != null
             ? WorldManager.Instance.CurrentWorld
             : WorldType.Real;
 
-        Vector3 dropPos = CalculateSafeDropPosition(facingDirection, activeWorld);
+        if (!TryGetDropPosition(facingDirection, activeWorld, out Vector3 dropPos))
+        {
+            return false;
+        }
+
+        CurrentItem = null;
         droppedItem.OnDropped(dropPos, activeWorld);
 
         OnItemChanged?.Invoke(null);
@@ -136,20 +140,21 @@ public class PlayerInventory : MonoBehaviour
         OnItemChanged?.Invoke(null);
     }
 
-    private Vector3 CalculateSafeDropPosition(Vector2 facingDirection, WorldType activeWorld)
+    private bool TryGetDropPosition(Vector2 facingDirection, WorldType world, out Vector3 position)
     {
-        Vector2 dir = facingDirection.sqrMagnitude > 0.01f ? facingDirection.normalized : Vector2.down;
-        Vector2 candidate = (Vector2)transform.position + dir * dropDistance;
+        Vector2 origin = transform.position;
+        Vector2 direction = facingDirection.sqrMagnitude > 0.01f ? facingDirection.normalized : Vector2.down;
+        position = transform.position;
+        int walls = WorldManager.Instance != null ? WorldManager.Instance.GetWallMask(world).value : 0;
 
-        if (WorldManager.Instance != null)
+        // Comprueba todo el trayecto para no atravesar rejas finas al soltar.
+        if (!Physics2D.CircleCast(origin, dropWallCheckRadius, direction, dropDistance, walls))
         {
-            LayerMask wallMask = WorldManager.Instance.GetWallMask(activeWorld);
-            if (Physics2D.OverlapCircle(candidate, dropWallCheckRadius, wallMask) != null)
-            {
-                return transform.position;
-            }
+            position += (Vector3)(direction * dropDistance);
+            return true;
         }
 
-        return new Vector3(candidate.x, candidate.y, transform.position.z);
+        // Si la pared está delante, intenta dejarlo a los pies. Si tampoco cabe, consérvalo.
+        return !Physics2D.OverlapCircle(origin, dropWallCheckRadius, walls);
     }
 }

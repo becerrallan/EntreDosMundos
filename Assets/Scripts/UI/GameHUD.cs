@@ -195,7 +195,10 @@ public class GameHUD : MonoBehaviour
 
         if (screenBorderTint != null)
         {
-            screenBorderTint.color = isReal ? realBorderTint : echoBorderTint;
+            Color tint = isReal ? realBorderTint : echoBorderTint;
+            if (LevelGoalManager.Instance && LevelGoalManager.Instance.IsFinalLevel)
+                tint.a *= 0.18f;
+            screenBorderTint.color = tint;
         }
     }
 
@@ -216,9 +219,47 @@ public class GameHUD : MonoBehaviour
         ShowAlert("¡El Centinela te detectó! Regresaste al punto seguro.");
     }
 
-    private void HandleDoorOpened()
+    private void HandleDoorOpened(string keyName)
     {
-        ShowAlert("¡Puerta desbloqueada con la Llave Astral!");
+        ShowAlert($"Puerta abierta con {keyName}.");
+    }
+
+    private Image[] goalIcons;
+
+    private void UpdateGoalIcons(LevelGoalManager goals)
+    {
+        if (goals == null || goals.TotalCount == 0) return;
+        if (goalIcons == null)
+        {
+            var items = FindObjectsByType<CarryableItem>(FindObjectsSortMode.None);
+            goalIcons = new Image[goals.TotalCount];
+            for (int i = 0; i < goalIcons.Length; i++)
+            {
+                var slot = goals.Pedestals[i];
+                if (slot == null) continue;
+                var item = System.Array.Find(items, it => it.MatchesId(slot.RequiredItemId));
+                if (item == null || item.IconSprite == null) continue;
+
+                var icon = new GameObject("Meta " + slot.RequiredDisplayName, typeof(Image)).GetComponent<Image>();
+                var rect = icon.rectTransform;
+                rect.SetParent(objectiveProgressText.transform.parent, false);
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+                rect.anchoredPosition = new Vector2((i - (goalIcons.Length - 1) * 0.5f) * 54, -25);
+                rect.sizeDelta = new Vector2(42, 42);
+                icon.sprite = item.IconSprite;
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                goalIcons[i] = icon;
+            }
+        }
+
+        for (int i = 0; i < goalIcons.Length; i++)
+        {
+            if (goalIcons[i] == null) continue;
+            bool filled = goals.Pedestals[i].IsFilled;
+            goalIcons[i].color = filled ? Color.white : new Color(0.55f, 0.59f, 0.72f, 0.65f);
+            goalIcons[i].transform.localScale = Vector3.one * (filled ? 1.1f : 0.85f);
+        }
     }
 
     private void HandleProgressChanged(int filled, int total)
@@ -228,6 +269,7 @@ public class GameHUD : MonoBehaviour
             return;
         }
 
+        UpdateGoalIcons(LevelGoalManager.Instance);
         string label = LevelGoalManager.Instance != null
             ? LevelGoalManager.Instance.ObjectiveLabel
             : "Objetivos";

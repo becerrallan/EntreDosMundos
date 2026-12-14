@@ -37,6 +37,12 @@ public class ClockRestoreVisual : MonoBehaviour
     private bool _isRestored;
     private float _progress;
 
+    private void Start()
+    {
+        var archive = new GameObject("Archivo de las estrellas");
+        archive.AddComponent<StarArchive>().Build(transform);
+    }
+
     private void OnEnable()
     {
         LevelGoalManager.OnProgressChanged += HandleProgressChanged;

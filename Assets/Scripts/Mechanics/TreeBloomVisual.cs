@@ -43,6 +43,20 @@ public class TreeBloomVisual : MonoBehaviour
         _targetLightIntensity = baseLightIntensity;
     }
 
+    private void Start()
+    {
+        var garden = new GameObject("Ruinas de la Luna").AddComponent<MoonGarden>();
+        if (!garden.Build(transform.position))
+        {
+            Destroy(garden.gameObject);
+            return;
+        }
+
+        if (trunkRenderer) trunkRenderer.enabled = false;
+        if (canopyRenderer) canopyRenderer.enabled = false;
+        if (CameraFollowAndShake.Instance) CameraFollowAndShake.Instance.FrameGarden(transform);
+    }
+
     private void OnEnable()
     {
         LevelGoalManager.OnProgressChanged += HandleProgressChanged;
