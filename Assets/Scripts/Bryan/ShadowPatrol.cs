@@ -8,7 +8,8 @@ using UnityEngine;
 /// </summary>
 [RequireComponent(typeof(WorldObject))]
 [RequireComponent(typeof(Collider2D))]
-public class ShadowPatrol : MonoBehaviour
+// Máquina de estados y persecución sobre la ruta original — Autor: Bryan
+public class ShadowPatrol : EntidadObservatorioBase
 {
     public static event Action OnPlayerCaughtByShadow;
 
@@ -36,7 +37,56 @@ public class ShadowPatrol : MonoBehaviour
         col.isTrigger = true;
     }
 
-    private void Update()
+    public EstadoSombraAstral Estado { get; private set; }
+    private float hasta;
+    private Vector3 escala;
+
+    private void Start() => escala = transform.localScale;
+
+    protected override void Actuar(PlayerController jugador)
+    {
+        if (waypoints == null || waypoints.Length < 2) return;
+        Vector2 pos = jugador.transform.position;
+        bool visible = _worldObject.IsInActiveWorld && !GameManager.Instance.EsInvulnerable &&
+            Vector2.Distance(pos, transform.position) < Alcance &&
+            !Physics2D.Linecast(transform.position, pos, WorldManager.Instance.GetWallMask(WorldType.Echo));
+
+        switch (Estado)
+        {
+            case EstadoSombraAstral.Patrullar:
+                if (!visible) { Patrullar(); break; }
+                Estado = EstadoSombraAstral.Alerta;
+                hasta = Time.time + .55f;
+                break;
+            case EstadoSombraAstral.Alerta:
+                transform.localScale = escala * (1f + .14f * Mathf.Abs(Mathf.Sin(Time.time * 14)));
+                if (!visible || Time.time >= hasta)
+                {
+                    transform.localScale = escala;
+                    Estado = visible ? EstadoSombraAstral.Perseguir : EstadoSombraAstral.Patrullar;
+                }
+                break;
+            case EstadoSombraAstral.Perseguir:
+                if (!visible) { Enfriar(); break; }
+                Vector3 a = waypoints[0].position;
+                Vector3 tramo = waypoints[1].position - a;
+                float t = Vector3.Dot(jugador.transform.position - a, tramo) / Mathf.Max(.001f, tramo.sqrMagnitude);
+                transform.position = Vector3.MoveTowards(transform.position, a + tramo * Mathf.Clamp01(t), moveSpeed * 1.25f * Time.deltaTime);
+                break;
+            case EstadoSombraAstral.Enfriamiento:
+                if (Time.time >= hasta) Estado = EstadoSombraAstral.Patrullar;
+                break;
+        }
+    }
+
+    private void Enfriar()
+    {
+        transform.localScale = escala;
+        Estado = EstadoSombraAstral.Enfriamiento;
+        hasta = Time.time + catchCooldown;
+    }
+
+    private void Patrullar()
     {
         if (Time.timeScale <= 0f || waypoints == null || waypoints.Length < 2)
         {
@@ -98,7 +148,7 @@ public class ShadowPatrol : MonoBehaviour
 
     private void TryCatchPlayer(Collider2D other)
     {
-        if (!other.CompareTag("Player"))
+        if (!Activa || GameManager.Instance.EsInvulnerable || !other.CompareTag("Player"))
         {
             return;
         }
@@ -115,6 +165,7 @@ public class ShadowPatrol : MonoBehaviour
         }
 
         _lastCatchTime = Time.time;
+        Enfriar();
 
         PlayerInventory inventory = other.GetComponent<PlayerInventory>();
         if (inventory != null)

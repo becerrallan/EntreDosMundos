@@ -1,3 +1,4 @@
+﻿// Traslado entre cámaras — Autor: Bryan
 using System;
 using UnityEngine;
 

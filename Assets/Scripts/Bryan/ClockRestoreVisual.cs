@@ -1,3 +1,4 @@
+﻿// Restauración visual del reloj — Autor: Bryan
 using System;
 using System.Collections;
 using UnityEngine;
