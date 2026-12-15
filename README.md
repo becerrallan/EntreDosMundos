@@ -9,13 +9,24 @@ El jugador alterna en tiempo real entre dos dimensiones superpuestas —el **Mun
 
 ## Capturas del Juego
 
-| Nivel 1 — *El Jardín Olvidado* (`01_Nivel_Jardin`) | Nivel 2 — *El Observatorio Astral* (`02_Nivel_Reloj`) |
-|---|---|
-| ![Nivel 1 — El Jardín Olvidado](docs/02_nivel_jardin.jpg) | ![Nivel 2 — El Observatorio Astral](docs/03_nivel_observatorio.jpg) |
-
-| Menú Principal (`00_MainMenu`) | Escena Final con Resumen LINQ (`03_Final`) |
-|---|---|
-| ![Menú Principal](docs/01_menu_principal.jpg) | ![Escena Final](docs/04_escena_final.png) |
+<table width="100%">
+  <tr>
+    <th width="50%">Nivel 1 — <em>El Jardín Olvidado</em> (<code>01_Nivel_Jardin</code>)</th>
+    <th width="50%">Nivel 2 — <em>El Observatorio Astral</em> (<code>02_Nivel_Reloj</code>)</th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/02_nivel_jardin.jpg" alt="Nivel 1 — El Jardín Olvidado" width="100%" /></td>
+    <td width="50%" align="center"><img src="docs/03_nivel_observatorio.jpg" alt="Nivel 2 — El Observatorio Astral" width="100%" /></td>
+  </tr>
+  <tr>
+    <th width="50%">Menú Principal (<code>00_MainMenu</code>)</th>
+    <th width="50%">Escena Final con Resumen LINQ (<code>03_Final</code>)</th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/01_menu_principal.jpg" alt="Menú Principal" width="100%" /></td>
+    <td width="50%" align="center"><img src="docs/04_escena_final.png" alt="Escena Final" width="100%" /></td>
+  </tr>
+</table>
 
 ---
 
