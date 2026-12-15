@@ -1,7 +1,21 @@
 # Ecos del Umbral
 
+![Menú Principal — Ecos del Umbral](docs/01_menu_principal.jpg)
+
 **Ecos del Umbral** es un juego 2D Top-Down de puzzles y exploración dimensional desarrollado en **Unity 6 (URP 2D)** para la asignatura **Lenguajes de Programación**.  
 El jugador alterna en tiempo real entre dos dimensiones superpuestas —el **Mundo Real** y el **Mundo de los Ecos**— donde el mundo inactivo permanece visible como una silueta fantasma para planificar rutas, mover objetos entre dimensiones, esquivar peligros y resolver acertijos.
+
+---
+
+## Capturas del Juego
+
+| Nivel 1 — *El Jardín Olvidado* (`01_Nivel_Jardin`) | Nivel 2 — *El Observatorio Astral* (`02_Nivel_Reloj`) |
+|---|---|
+| ![Nivel 1 — El Jardín Olvidado](docs/02_nivel_jardin.jpg) | ![Nivel 2 — El Observatorio Astral](docs/03_nivel_observatorio.jpg) |
+
+| Menú Principal (`00_MainMenu`) | Escena Final con Resumen LINQ (`03_Final`) |
+|---|---|
+| ![Menú Principal](docs/01_menu_principal.jpg) | ![Escena Final](docs/04_escena_final.png) |
 
 ---
 
@@ -134,3 +148,11 @@ Assets/
 1. En Unity ve a **`File > Build Profiles`** y verifica que las 4 escenas estén en la lista en orden: `00_MainMenu`, `01_Nivel_Jardin`, `02_Nivel_Reloj`, `03_Final`.
 2. Selecciona tu plataforma (**Windows**, **Linux** o **WebGL**) y haz clic en **`Build`** eligiendo una carpeta fuera de `Assets/` (por ejemplo `Builds/`).
 3. Comprime la carpeta completa generada en un `.zip` para compartirlo.
+
+---
+
+## Créditos y Recursos
+
+- **Programación y diseño:** Allan Becerra y Bryan Grogan.
+- **Scripts:** 100 % originales escritos en C# para Unity 6 (URP 2D).
+- **Recursos visuales y de audio:** Arte, sprites procedurales y efectos de sonido creados y adaptados específicamente para el proyecto (sin scripts de plantillas externas).
